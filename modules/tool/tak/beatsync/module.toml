@@ -1,0 +1,28 @@
+[module]
+id = "tak/beatsync"
+version = "0.8.2"
+name = "BeatSync"
+category = "tools"
+type = "tool"
+author = "tak"
+status = "experimental"
+summary = "Follow stereo beats while playing, with background sync, live tempo lock and quantized starts."
+ports = ["dn2-1.12"]
+requires = ["core/ui", "core/dsp-link"]
+conflicts = ["digikit/probe"]
+
+[targets]
+"dn2-1.12" = "experimental"
+
+[[object]]
+path = "build/beatsync.dko.json"
+sources = ["src/module.c", "src/detector.c"]
+place = "cf.expansion"
+
+[[shortcut]]
+action = "beatsync"
+label = "Open BeatSync"
+default = { hold = "FUNC", press = "TEMPO" }
+
+[workbench_preview]
+extra_services = ["shortcuts"]

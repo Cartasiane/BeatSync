@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en" data-phosphor="pink">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f0f13" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      name="description"
+      content="Follow electronic music from the Digitone II inputs. Test your track locally, choose a BeatSync profile and install it over USB with Digikit."
+    />
+    <meta name="application-name" content="BeatSync" />
+    <link rel="canonical" href="https://cartasiane.github.io/BeatSync/" />
+    <title>BeatSync for Digikit · Digitone II tempo sync</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="profiles.js"></script>
+    <script defer src="device.js"></script>
+    <script defer src="digikit.js"></script>
+    <script defer src="transfer.js"></script>
+    <script defer src="install.js"></script>
+    <script defer src="preview-engine.js"></script>
+    <script defer src="preview.js"></script>
+    <script defer src="player.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to player</a>
+    <header>
+      <div class="wordmark">
+        <pre aria-hidden="true">
+ ____  _____    _  _____ ______   ___   _  ____
+| __ )| ____|  / \|_   _/ ___\ \ / / \ | |/ ___|
+|  _ \|  _|   / _ \ | | \___ \\ V /|  \| | |
+| |_) | |___ / ___ \| |  ___) || | | |\  | |___
+|____/|_____/_/   \_\_| |____/ |_| |_| \_|\____|</pre>
+        <span class="sr">BeatSync</span>
+      </div>
+      <div class="wrap bar">
+        <nav aria-label="Quick links">
+          <a href="#hardware">Live controls</a>
+          <a href="#uploadHelp" id="installHelp">Install guide</a>
+          <a href="https://github.com/ElekLabs/digikit#readme" target="_blank" rel="noopener">Digikit ↗</a>
+        </nav>
+        <span class="micro" id="version">BeatSync 0.8.2 · Experimental</span>
+      </div>
+    </header>
+    <main class="wrap" id="main">
+      <div class="intro">
+        <span class="micro">Audio sync for Digikit</span>
+        <h1>Sync your Digitone II</h1>
+        <p>BeatSync follows music on INPUT L/R. Try a song here, then install your settings.</p>
+      </div>
+      <noscript>Enable JavaScript for the player and USB installer.</noscript>
+      <div class="workspace">
+        <section class="panel" aria-labelledby="listenTitle" id="listen">
+          <h2 class="legend" id="listenTitle">01 · Test a song</h2>
+          <div class="row source">
+            <div>
+              <span class="micro" id="sourceLabel">Demo loop</span>
+              <span id="filename">Synthesized kick &amp; hats</span>
+            </div>
+            <button type="button" class="button small" id="pick">
+              <svg viewBox="0 0 20 20" class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M6 14V5l10-2v10M6 8l10-2" />
+                <ellipse cx="3.8" cy="15.5" rx="2.4" ry="2" />
+                <ellipse cx="13.8" cy="13.5" rx="2.4" ry="2" />
+              </svg>
+              <span>Open a song</span>
+            </button>
+            <input id="file" type="file" accept="audio/*,.wav,.m4a,.mp3,.aif,.aiff,.flac,.ogg" hidden />
+          </div>
+          <div class="row" id="loading" hidden>
+            <progress id="loadProgress" max="1" aria-label="Reading audio"></progress>
+            <button type="button" id="cancelRead" class="link">Cancel</button>
+          </div>
+          <section class="screen" aria-label="Track and BeatSync clock player">
+            <div class="metrics row">
+              <div><span id="tempo">—</span> <b>BPM</b></div>
+              <div class="state"><b id="state">Listening</b><span id="lock"></span></div>
+            </div>
+            <div id="plot">
+              <canvas
+                id="wave"
+                width="720"
+                height="132"
+                role="img"
+                aria-label="Input waveform and simulated sequencer beats"
+              ></canvas>
+              <i id="needle" aria-hidden="true"></i>
+            </div>
+            <div class="linekey">
+              <span><i class="sample"></i>Song</span><span><i class="tick"></i><b id="marker">Click</b></span>
+              <span id="position"></span>
+            </div>
+            <input
+              type="range"
+              id="seek"
+              aria-label="Preview position in seconds"
+              step=".01"
+              min="0"
+              max="32"
+              value="12"
+            />
+            <div class="transport" role="group" aria-label="Playback">
+              <button
+                type="button"
+                class="button small primary"
+                id="play"
+                aria-describedby="cueHint"
+                title="Play or pause the track and BeatSync click"
+              >
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path class="playShape" d="M3 1L15 8 3 15Z" />
+                  <path class="pauseShape" d="M2 1h4v14H2zm8 0h4v14h-4z" />
+                </svg>
+                <span>Play</span>
+              </button>
+              <button
+                type="button"
+                class="button small"
+                id="rewind"
+                title="Return to the beginning"
+                aria-label="Return to the beginning"
+              >
+                <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M1 1h2v14H1zM15 1L4 8l11 7z" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                class="button small"
+                id="repeat"
+                aria-pressed="false"
+                title="Repeat the four seconds shown above"
+              >
+                Loop 4s
+              </button>
+              <button
+                type="button"
+                class="button small"
+                id="click"
+                aria-pressed="true"
+                title="Toggle the BeatSync metronome"
+              >
+                Click on
+              </button>
+            </div>
+            <div class="monitor">
+              <div class="voices" role="group" aria-label="Beat sound">
+                <button id="onbeat" type="button" aria-pressed="true">On-beat click</button>
+                <button id="offbeat" type="button" aria-pressed="false">Offbeat snare</button>
+              </div>
+              <select id="channels" aria-label="Stereo or split left and right channels">
+                <option value="stereo">Stereo mix</option>
+                <option value="lr">Song L · Beat R</option>
+                <option value="rl">Beat L · Song R</option>
+              </select>
+            </div>
+            <p id="cueHint" class="sr"></p>
+            <div class="mix">
+              <label for="songLevel">Song</label
+              ><input id="songLevel" type="range" min="0" max="100" value="80" />
+              <label for="beatLevel" id="beatLabel">Click</label
+              ><input id="beatLevel" type="range" min="0" max="100" value="85" />
+            </div>
+            <p role="alert" id="playError" class="problem"></p>
+          </section>
+          <div class="row tempoRow" id="demoTools">
+            <label for="demoBpm">Demo tempo</label>
+            <input type="range" id="demoBpm" min="80" max="210" step="1" value="150" />
+            <output for="demoBpm" id="demoRead">150 BPM</output>
+          </div>
+          <div class="row tempoRow" id="trackTools" hidden>
+            <form id="jumpForm">
+              <label for="timeInput">Jump to</label>
+              <input
+                id="timeInput"
+                type="text"
+                placeholder="0:00"
+                aria-label="Time in minutes and seconds or hours, minutes and seconds"
+                autocomplete="off"
+                maxlength="12"
+              />
+              <button class="button small" type="submit">Go</button>
+            </form>
+            <button type="button" class="link" id="firstBeat">First beat</button>
+            <button type="button" class="link" id="backDemo">Use demo</button>
+          </div>
+          <p id="advice" class="hint" role="status"></p>
+          <div class="row privacy">
+            <span>Your song stays in this browser.</span
+            ><button type="button" class="link" id="method">Preview help</button>
+          </div>
+        </section>
+        <section class="panel window" id="profiles" aria-labelledby="profilesTitle">
+          <h2 class="legend" id="profilesTitle">02 · Sync settings</h2>
+          <div class="row">
+            <h3>Tempo range (BPM)</h3>
+            <button id="reset" type="button">Reset</button>
+          </div>
+          <p class="hint">Try All styles first. Narrow the range if the BPM reads half or double.</p>
+          <div id="ranges" role="radiogroup" aria-label="Tempo range"></div>
+          <details id="compare" hidden>
+            <summary>Compare tempo ranges</summary>
+            <p id="clipLength" class="hint"></p>
+            <p class="hint">
+              Select a range to hear it. Est. BPM is the median tempo while following.
+            </p>
+            <table>
+              <thead>
+                <tr>
+                  <th>Range</th>
+                  <th>Est. BPM</th>
+                  <th>First lock</th>
+                </tr>
+              </thead>
+              <tbody id="comparison"></tbody>
+            </table>
+          </details>
+          <div class="tracking">
+            <h3>Tracking</h3>
+            <div id="modes" class="segments" role="radiogroup" aria-label="Tempo tracking"></div>
+            <p id="modeHint" class="hint"></p>
+          </div>
+          <div id="send">
+            <div class="row">
+              <h3>Install BeatSync</h3>
+              <button type="button" id="share">Copy settings</button>
+            </div>
+            <p class="chosen" aria-live="polite"><span id="styleName"></span> · <span id="summary"></span></p>
+            <div class="buttons">
+              <button type="button" class="button primary" id="install">
+                <svg viewBox="0 0 20 20" class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M10 17V3m0 10L5 9V6m5 5 5-4V5M8 4l2-3 2 3" />
+                  <circle cx="10" cy="17" r="1.7" fill="currentColor" />
+                  <circle cx="5" cy="6" r="1.3" fill="currentColor" />
+                  <rect x="14" y="3" width="2.4" height="2.4" fill="currentColor" />
+                </svg>
+                Install via USB
+              </button>
+              <button type="button" class="button" id="download">Download .dkm</button>
+            </div>
+            <p class="hint compat">Digitone II OS 1.12 · Digikit 0.17.3 + Shortcuts<br />USB install requires desktop Chrome or Edge.</p>
+            <p id="message" role="status"></p>
+            <input type="text" aria-label="Profile settings" id="shareText" readonly hidden />
+          </div>
+        </section>
+      </div>
+
+      <section id="hardware" aria-labelledby="liveTitle">
+        <h2 id="liveTitle">On your Digitone II</h2>
+        <div class="live">
+          <ol>
+            <li><b>Connect the music.</b> Plug the source into <b>INPUT L/R</b>. Use the internal clock. Start the music on a clear beat.</li>
+            <li><b>Check the BPM.</b> Hold <kbd>FUNC</kbd> and tap <kbd>TEMPO</kbd>. When the BPM matches, press <kbd>↑</kbd>. Press <kbd>PLAY</kbd> only if stopped.</li>
+            <li><b>Keep playing.</b> Once TEMPO turns green, press <kbd>NO</kbd> to hide BeatSync. Use <kbd>FUNC</kbd> + a numbered key to mute a track.</li>
+          </ol>
+          <div>
+            <h3 class="micro">Tempo light between red flashes</h3>
+            <dl class="lights">
+              <dt>White</dt><dd>Listening for the beat.</dd>
+              <dt>Blue</dt><dd>Ready or lining up.</dd>
+              <dt>Green</dt><dd>Locked to the music.</dd>
+              <dt>Yellow</dt><dd>Holding the last tempo.</dd>
+              <dt>Purple</dt><dd>Reopen BeatSync to see the warning.</dd>
+            </dl>
+          </div>
+        </div>
+        <p class="release"><b>To stop syncing</b> while the pattern plays, reopen with <kbd>FUNC</kbd> + <kbd>TEMPO</kbd> and press <kbd>↓</kbd>. <kbd>STOP</kbd> ends both playback and sync.</p>
+      </section>
+
+      <section id="help" aria-label="Reference">
+        <details id="uploadHelp">
+          <summary>Install, update or restore BeatSync</summary>
+          <div>
+            <p>You need Digitone II OS 1.12, Digikit 0.17.3 and DN2 Shortcuts 0.11.1. The installer only writes the BeatSync module. It leaves your firmware, project and startup list alone.</p>
+            <ol>
+              <li>Save your project, lower the volume, stop playback and close BeatSync. Close other USB transfer tools and unload Digikit Probe if active.</li>
+              <li>Connect USB and enable USB MIDI. In desktop Chrome or Edge, choose <b>Install via USB → Connect</b>. Allow MIDI with SysEx.</li>
+              <li>Check the instrument and module path. Save a copy of the previous module if offered. Choose <b>Install</b> or <b>Replace BeatSync</b>. Keep USB connected until verification finishes.</li>
+              <li>Choose <b>Load now</b> or <b>Reload now</b>. For startup, select BeatSync under <b>Settings → Digikit → Modules</b> and apply.</li>
+            </ol>
+            <p>If Shortcuts is missing, install the matching DN2 service from <a href="https://github.com/ElekLabs/digikit">Digikit</a> at <code>services/shortcuts.dks</code> first. To restore a backup or install a downloaded file, use the Digikit uploader at <code>modules/tool/beatsync.dkm</code> for a new install. For an update or restore, keep the existing path.</p>
+            <a href="#send">Go to Install via USB ↑</a>
+          </div>
+        </details>
+        <details>
+          <summary>Inputs, quick mutes and the tempo button</summary>
+          <div>
+            <p>Use the two ¼-inch sockets marked INPUT. For one cable, open BeatSync and press <kbd>→</kbd> once from STEREO for LEFT, or <kbd>←</kbd> for RIGHT. Check the matching meter. USB is for installation here.</p>
+            <p><kbd>FUNC</kbd> + <kbd>TEMPO</kbd> replaces Tap Tempo while the module is loaded. <kbd>TEMPO</kbd> alone opens the tempo page. You can also open <b>Settings → BeatSync → YES</b>. From Settings, press <kbd>NO</kbd> twice to get back to the synth.</p>
+            <p>Use quick mute from the synth page. Green mutes apply across patterns. Magenta mutes belong to the current pattern. Both work during sync in 0.8.2.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Numbered keys inside BeatSync</summary>
+          <div>
+            <p>Use keys 1–16 below the display. The separate TRIG button opens a different page. Green shows an active option, white an available action. Press <kbd>16</kbd> for the guide on the instrument.</p>
+            <dl class="keys">
+              <dt>1 / 5</dt><dd>Cycle tempo range / tracking. After either change, check the BPM and press ↑ again.</dd>
+              <dt>2 / 3</dt><dd>Move the pattern 2 ms earlier / later.</dd>
+              <dt>4</dt><dd>Shift by half a beat if the kick lands between beats.</dd>
+              <dt>6 / 7</dt><dd>Tap the beat / hold or resume the tempo.</dd>
+              <dt>8 / 9</dt><dd>Nudge slower / faster for a beat.</dd>
+              <dt>10 / 11</dt><dd>Find the beat again / limit tempo corrections.</dd>
+              <dt>12 / 13</dt><dd>Mark the first beat of a bar / cycle free, beat or bar starts.</dd>
+              <dt>14 / 15</dt><dd>Switch LIVE or STD while disarmed / accept a new BPM in LIVE.</dd>
+            </dl>
+          </div>
+        </details>
+        <details id="previewHelp">
+          <summary>How to hear whether the beat lines up</summary>
+          <div>
+            <p>Press <b>Play</b> to hear the song with a click on each detected beat. A clean match sounds like a single attack on the kick. Try <b>Offbeat snare</b> to hear the space halfway between beats.</p>
+            <p>For headphones, choose <b>Song L · Beat R</b> or swap sides. The volume sliders and channel split only affect this preview. Your download saves the tempo range and tracking mode.</p>
+            <p>The player uses BeatSync’s detector and a simulated 16-step pattern. It starts near the first reliable beat. Rewind to hear the search from the beginning. No percussion plays until the clock starts following. Your song stays on this device.</p>
+          </div>
+        </details>
+        <details>
+          <summary>Wrong tempo, lost sync or no input</summary>
+          <div>
+            <p><b>Half or double BPM.</b> Narrow the range. On the Digitone, press 1 to change range, wait for the correct tempo and press ↑ again. For the clearest timing, use a 16-step track 1 at normal speed.</p>
+            <p><b>During a break.</b> Leave a good lock running. BeatSync can hold the last tempo until the kick returns. Press 7 to hold manually and 7 again to resume.</p>
+            <p><b>Sync stopped.</b> Reopen BeatSync and read the last message before pressing ↑. Check the internal clock, external input and cable. A manual tempo change releases sync. Update to 0.8.2 if muting a track resets the BPM.</p>
+          </div>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap foot">
+        <span>BeatSync by <a href="https://github.com/Cartasiane">tak</a> · <a href="https://github.com/Cartasiane/BeatSync">GitHub ↗</a> · <a href="https://cartasiane.github.io/AutoDigiEQ/">AutoDigiEQ ↗</a></span>
+        <div id="colors" role="group" aria-label="Phosphor color">
+          <span class="micro">Phosphor</span><button data-color="pink">Pink</button><button data-color="amber">Amber</button><button data-color="green">Green</button><button data-color="blue">Blue</button>
+        </div>
+      </div>
+      <div class="wrap credits">
+        Derived from <a href="https://github.com/ElekLabs/digikit" title="digikit by Em D - https://github.com/ElekLabs/digikit">digikit by Em D</a> ·
+        <a href="BeatSync-source.zip" download>Source ZIP</a> · <a href="LICENSE.txt" download>AGPL-3.0</a> ·
+        <a href="NOTICE.txt" download>Notices</a> · <a href="https://github.com/Cartasiane/BeatSync/blob/main/VALIDATION.md">Test results</a>
+      </div>
+    </footer>
+    <dialog class="window" id="usb" aria-labelledby="usbTitle">
+      <div class="row">
+        <h2 id="usbTitle">Install via USB</h2>
+        <button id="usbClose" class="button small" type="button" aria-label="Close installer">×</button>
+      </div>
+      <div class="selection"><strong id="usbName"></strong><span id="usbTune"></span></div>
+      <p id="usbStatus" role="status"></p>
+      <div id="ports"></div>
+      <dl id="deviceInfo" hidden>
+        <dt>Instrument</dt>
+        <dd id="instrument"></dd>
+        <dt>Digikit</dt>
+        <dd id="runtime"></dd>
+        <dt>Module</dt>
+        <dd id="moduleEntry"></dd>
+        <dt>Card path</dt>
+        <dd id="modulePath"></dd>
+        <dt>Transfer</dt>
+        <dd id="writes"></dd>
+      </dl>
+      <p id="replace" hidden></p>
+      <a id="backup" hidden>Download previous .dkm</a>
+      <progress id="usbProgress" max="1" hidden></progress>
+      <p id="activateHelp" hidden>
+        To load manually, use Settings → Digikit → Modules. Startup selections stay unchanged.
+      </p>
+      <div class="actions">
+        <button id="finish" class="button">Cancel</button
+        ><button id="connect" class="button primary">Connect</button
+        ><button id="commit" class="button primary" hidden>Install</button
+        ><button id="activate" class="button primary" hidden>Load now</button>
+      </div>
+    </dialog>
+  </body>
+</html>

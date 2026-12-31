@@ -1,0 +1,24 @@
+BeatSync for Digitone II
+Copyright (C) 2026 tak (Cartasiane)
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+The module, installer and preview are made available under the GNU Affero
+General Public License, version 3 or any later version. See LICENSE.
+
+The console layout and browser installer adapt AutoDigiEQ by tak (Cartasiane).
+https://github.com/Cartasiane/AutoDigiEQ
+Installer reference fdce77f2571f6af40943122dcb64590aa037263b
+Layout reference 06f7d60da35a4f4b55f6271120dda23011486599
+BeatSync uses complete SDK-built profiles, a new timing preview and checks
+specific to the Digitone II. The collection of presets contains no music.
+
+The browser transport and the device packages are derived from digikit by Em D -
+https://github.com/ElekLabs/digikit
+The bundled USB session code comes from the AutoDigiEQ vendor bundle built
+from upstream revision 9c33cc93492d88b2f04f631b97a154506078e78a.
+The corresponding source is embedded in docs/digikit.js.map.
+The module was compiled for Digikit 0.17.3. Its source, browser preview and
+build scripts are included. See NOTICE.digikit for the additional terms.
+
+This independent project includes no Elektron firmware. It is not affiliated
+with or endorsed by Elektron or ElekLabs.

@@ -1,0 +1,52 @@
+BeatSync for Digitone II
+Copyright (C) 2026 tak (Cartasiane)
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+The module, installer and preview are made available under the GNU Affero
+General Public License, version 3 or any later version. See LICENSE.
+
+The console layout and browser installer adapt AutoDigiEQ by tak (Cartasiane).
+https://github.com/Cartasiane/AutoDigiEQ
+Installer reference fdce77f2571f6af40943122dcb64590aa037263b
+Layout reference 06f7d60da35a4f4b55f6271120dda23011486599
+BeatSync uses complete SDK-built profiles, a new timing preview and checks
+specific to the Digitone II. The collection of presets contains no music.
+
+The browser transport and the device packages are derived from digikit by Em D -
+https://github.com/ElekLabs/digikit
+The bundled USB session code comes from the AutoDigiEQ vendor bundle built
+from upstream revision 9c33cc93492d88b2f04f631b97a154506078e78a.
+The corresponding source is embedded in docs/digikit.js.map.
+The module was compiled for Digikit 0.17.3. Its source, browser preview and
+build scripts are included. See NOTICE.digikit for the additional terms.
+
+This independent project includes no Elektron firmware. It is not affiliated
+with or endorsed by Elektron or ElekLabs.
+
+digikit
+Copyright (C) 2026 Em D
+https://github.com/ElekLabs/digikit
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General
+Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option)
+any later version. See LICENSE.
+
+Additional terms under section 7 of the GNU Affero General Public License version 3:
+
+1. Attribution (section 7(b)). You must preserve this NOTICE file and the attribution "digikit by Em D -
+   https://github.com/ElekLabs/digikit" in all copies and modified versions of the Program. Any interactive user
+   interface of a covered work must display that attribution in its About, credits or footer area as part of the
+   Appropriate Legal Notices.
+2. Origin (section 7(c)). You may not misrepresent the origin of the Program. Modified versions must be marked as
+   changed in reasonable ways, must not be presented as the original digikit, and must state that they are derived
+   from digikit with a link to https://github.com/ElekLabs/digikit.
+3. Names (section 7(e)). This licence grants no right to use the name "digikit" or any digikit logo, except as needed
+   to comply with terms 1 and 2 and to describe the origin of a work truthfully.
+
+digikit is not affiliated with or endorsed by Elektron. Digitakt, Digitone and Syntakt are trademarks of Elektron
+Music Machines. This licence covers the code in this repository only and gives no rights to Elektron software or
+firmware.
+
+Third-party material: tools/coldfire/ghidra/ColdfireEMAC contains files from Ghidra under the Apache License 2.0 (see the
+LICENSE.txt in that directory). A machine module derived from Open303 by Robin Schmidt carries
+its MIT License in its directory (LICENSE-Open303.txt).
