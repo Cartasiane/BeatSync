@@ -20,10 +20,11 @@ The test started with a 120 BPM pattern and a 150 BPM external input. Two tracks
 
 ### Global mute cross-check
 
-Two extra 150 BPM runs toggled track 1 ten times using green global mutes before the single-track tests. Both kept all 760 sampled tempo readings with the menu hidden between 150.000 and 150.075 BPM. Two stricter checks flagged transient observations.
+Three extra 150 BPM runs toggled track 1 ten times using green global mutes before the single-track tests. Each sampled tempo 760 times with BeatSync hidden. All three retained sync. Strict diagnostic checks flagged the following observations.
 
 - In the first run, the device block counter advanced by one more block than the audio capture counter. The recorded WAV length agreed with the audio counter, and no missing blocks were reported. This run is excluded from the timing result below.
 - In the second run, the counters agreed. The master matched all 71 complete reference beats while hidden, within 1.33 ms. After reopening BeatSync, one reading caught the stored 120 BPM at step 1, between two readings of 150.017 BPM. This failed a check requiring every sample to stay within 1 BPM. The write trace shows the normal loop-boundary restore followed by the correction. All 12 complete beats after reopening still matched within 1.33 ms.
+- The third run shifted the start time. Two samples with the menu hidden caught the same step 1 write, once during a mute and once after unmuting. In each case the next reading, 38 ms later, was back within 1 BPM of 150. All 71 complete beats in the hidden interval matched the recorded reference within 0.67 ms.
 
 The test distinguishes a momentary OS tempo write from losing clock control and continuing at the saved tempo. BeatSync corrects the former in the UI task. It cannot prevent the OS from issuing that write.
 

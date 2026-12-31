@@ -18,11 +18,11 @@
     "wide-vinyl": "c277a4f48ac9ea5bbbd2045f4d231ea10c5b333e4d2c3535bf438b16c691c3e7"
   },
   "sha256": {
-    "BeatSync.html": "5002e79eef50e28a7774de96b4cf57cd2033c128a75458b2c1e94ba2f0779246",
-    "docs/BeatSync-source.zip": "fb1938b92cd7895f1cdd96434051a6862eee67f334d15e4ec17350f5d784e9d7",
+    "BeatSync.html": "dc7b476fad1ab0513069758434801b7ad688dc98de8515a6ef66be3f24b02172",
+    "docs/BeatSync-source.zip": "513a9f3258733075ba9e2074d7e6cee11daafe50a68c7e892c4ae6a4ff72d1fb",
     "docs/LICENSE.txt": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
     "docs/NOTICE.txt": "ba80bd41370d5915f261e9bc7b1b11c0bbe48e48ec86344f2a8d485e631c3d2e",
-    "docs/local-source.js": "fa0c1e3eb42ceeb6e0486f3b944eeb8f9f612fa42b00f61008148a429e555694",
+    "docs/local-source.js": "8702f9370874be569876153d74a015fee1632ac8520fa1f8128fc5b6d9038622",
     "packages/beatsync-dn2.dkm": "1cfcac35d01bba185d99a4cbfd0966666db5eb300d3a0df32105d989e79bb7f7"
   },
   "status": "release candidate",
