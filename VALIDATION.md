@@ -18,6 +18,15 @@ The test started with a 120 BPM pattern and a 150 BPM external input. Two tracks
 - The host regression covers 1,024 mute changes across 16 tracks, 16 steps, both directions and both menu states. It also checks pattern changes, the stored tempo, transport, clock source and manual adjustment. In an emulator run, deliberately turning the tempo encoder released sync and the chosen 117 BPM remained after STOP.
 - The fix observes the pattern and its mute mask. It does not intercept FUNC or write mute data. It restores the followed rate only for an exact reset to the saved tempo under the conditions described in the [instrument reference](modules/tool/tak/beatsync/README.md#live-clock-protection). Release sync with ↓ before manually setting that same tempo at the instant of a mute or loop boundary.
 
+### Global mute cross-check
+
+Two extra 150 BPM runs toggled track 1 ten times using green global mutes before the single-track tests. Both kept all 760 sampled tempo readings with the menu hidden between 150.000 and 150.075 BPM. Two stricter checks flagged transient observations.
+
+- In the first run, the device block counter advanced by one more block than the audio capture counter. The recorded WAV length agreed with the audio counter, and no missing blocks were reported. This run is excluded from the timing result below.
+- In the second run, the counters agreed. The master matched all 71 complete reference beats while hidden, within 1.33 ms. After reopening BeatSync, one reading caught the stored 120 BPM at step 1, between two readings of 150.017 BPM. This failed a check requiring every sample to stay within 1 BPM. The write trace shows the normal loop-boundary restore followed by the correction. All 12 complete beats after reopening still matched within 1.33 ms.
+
+The test distinguishes a momentary OS tempo write from losing clock control and continuing at the saved tempo. BeatSync corrects the former in the UI task. It cannot prevent the OS from issuing that write.
+
 ## Recorded master and processing load
 
 With all 16 Wavetable tracks, AutoEQ, Distort and OTT running, the coupled emulator captured 24.58 seconds of stereo master at 48 kHz against a 170 BPM music excerpt. Six pattern mute changes on tracks 1 and 16 were confirmed in the mask. The hidden playback interval covered 12.08 seconds. All 33 complete reference beats in that interval had unique master attacks. Timing used the same 12 ms envelope rise on both signals, with no fitted time shift.
